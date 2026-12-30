@@ -1,0 +1,24 @@
+name: Post Market Rules
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/market-rules.yml'
+
+jobs:
+  send-market-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Market Rules to Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          jq -n '{
+            embeds: [{
+              title: "🛒 MARKET RULES",
+              color: 16777200,
+              description: "**1. Use mass pings once every 2 hours**\nIf someone else pinged before you, wait a full 2 hours before using another mass ping, this applies to bumps as well.\n\n**2. Wait at least 30 after an ad is posted before posting yours**\nThis is to help others have their ads be seen. For example, if someone posted an adopt ad 10 minutes before you, wait at least 30 minutes until posting a new one.\n\n**3. You may only post 1 ad a week per channel**\nIf you post an ad in commissions, you must wait 7 days before posting a new one; however, you can still have a post in adopts and commissions in the same 7 days.\n\n**4. Do not cross post ads**\nIf you post an ad in commissions and trusted sellers for example, you will get a warning.\n\n**5. Do not offer or look for money outside of paid requests, commissions, and adopts**\nThe trade channel is strictly for art trades only.\n\n**6. Don’t offer or look for any NSFW**\nThis will result in a ban.\n\n**7. Only use the paid requests channel when offering money for art.**\nReal or digital currency may be offered here\n\n**8. Keep track of owed.**\nDo not ghost anyone when committed to a trade or commission. Do not give them less than what the other asked for."
+            }]
+          }' | curl -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK"
