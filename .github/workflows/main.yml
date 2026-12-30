@@ -1,0 +1,24 @@
+name: Post Discord Rules
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/post-rules.yml'
+
+jobs:
+  send-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Rules to Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          jq -n '{
+            embeds: [{
+              title: "📜 SERVER RULES",
+              color: 16777200,
+              description: "**1. No TRASH**\nTransphobia, racism, ableism, sexism, homophobia will not be tolerated in this server.\n\n**2. Be respectful**\nFollow boundaries listed in profile roles. Do not DM or @ someone unless they say otherwise.\nSwearing is okay as long as it isn’t directed to harm someone. Slurs will not be tolerated whatsoever, reclaimable or not, saying a slur will result in a ban.\nOnly constructive criticism may be given, do not be passive aggressive towards anyone about anything.\n\n**3. Stay SFW**\nBarbie/artistic nudity and light gore is okay, as long as it is spoilered. Aside from that, please do not post any NSFW. If you wouldn’t show a 13 year old, don’t share it here.\nAnything NSFW (links or images) found on a profile will result in a warning/ban for said person depending on severity.\n\n**4. Be 13+**\nThis server is 13+ as to abide by Discord’s TOS and for minor safety online.\n\n**5. Keep negativity out of chats**\nDo not talk about topics that may be triggering, along with that, if someone asks for a topic change, change the topic!\nUse TW/CWs on images/messages that may be sensitive to others.\n\n**6. NO AI WHATSOEVER**\nAny usage of AI will result in an immediate ban. If you’re suspected of AI art and do not provide staff with layers/speed paints, you will be kicked from the server.\n\n**7. Do not promote yourself outside of market channels**\nDo not beg people to commission you. This goes with door to door commission DMing. Do not DM someone asking to commission you.\n\n**8. Respect staff**\nDo not belittle staff or minimod.\n\n**9. Use channels as intended.**\nThis is to keep the server organized and not confusing for others!\n\n**10. Don’t DM or ping a particular staff member unless there’s an emergency**\nOpen a ticket instead.\n\n**11. No spamming**"
+            }]
+          }' | curl -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK"
